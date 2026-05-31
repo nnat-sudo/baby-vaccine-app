@@ -1,0 +1,46 @@
+name: vaccitrack-backend
+region: sgp  # Singapore — closest to Thailand
+
+services:
+  - name: api
+    source_dir: /
+    github:
+      repo: YOUR_GITHUB_USERNAME/vaccitrack-backend
+      branch: main
+      deploy_on_push: true
+    dockerfile_path: Dockerfile
+    http_port: 3000
+    instance_count: 1
+    instance_size_slug: basic-xxs   # $5/mo — upgrade to basic-xs ($10) for production
+    health_check:
+      http_path: /health
+      initial_delay_seconds: 30
+      period_seconds: 30
+      failure_threshold: 3
+    envs:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "3000"
+      - key: DATABASE_URL
+        scope: RUN_TIME
+        type: SECRET          # Set in DigitalOcean dashboard
+      - key: FIREBASE_SERVICE_ACCOUNT
+        scope: RUN_TIME
+        type: SECRET          # Set in DigitalOcean dashboard
+      - key: ALLOWED_ORIGINS
+        value: "https://your-app.com"
+      - key: LINE_CHANNEL_SECRET
+        scope: RUN_TIME
+        type: SECRET
+      - key: LINE_CHANNEL_ID
+        scope: RUN_TIME
+        type: SECRET
+    run_command: node src/app.js
+
+databases:
+  - name: vaccitrack-db
+    engine: PG
+    version: "16"
+    size: db-s-1vcpu-1gb    # $15/mo managed PostgreSQL
+    num_nodes: 1
